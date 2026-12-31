@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # SAME value here so this service can verify them without calling it.
     auth_secret_key: str = ""
     auth_algorithm: str = "HS256"
+    # Signs the short-lived grants that let the talent service read ONE
+    # candidate's credentials. Read-only; must differ from the secrets above.
+    credential_grant_secret: str = ""
     # Comma-separated auth-service roles allowed to issue/revoke credentials.
     issuer_roles: str = "ADMIN"
 

@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 
 from app.config import get_settings
 from app.database import init_db
-from app.routers import credentials
+from app.routers import credentials, internal
 
 
 @asynccontextmanager
@@ -34,6 +34,7 @@ app.add_middleware(
 )
 
 app.include_router(credentials.router)
+app.include_router(internal.router)
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 VERIFY_PAGE = STATIC_DIR / "verify-demo.html"
