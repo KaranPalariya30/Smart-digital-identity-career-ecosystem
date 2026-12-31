@@ -263,7 +263,9 @@ def cmd_start(args) -> None:
         # 3. services
         secret = secret_from_env()
         say("starting auth (:8000), blockchain (:8001), resume (:8002)")
-        procs.append(spawn("auth", [venv_python(AUTH), "-m", "uvicorn", "app.main:app", "--port", "8000"], AUTH))
+        procs.append(spawn("auth", [venv_python(AUTH), "-m", "uvicorn", "app.main:app", "--port", "8000"], AUTH,
+            # Local demo only: show email tokens on screen instead of sending mail.
+            env={"EMAIL_VERIFICATION_DEV_MODE": os.environ.get("EMAIL_VERIFICATION_DEV_MODE", "true")}))
         procs.append(spawn("blockchain", [venv_python(CHAIN_SVC), "-m", "uvicorn", "app.main:app", "--port", "8001"], CHAIN_SVC))
         procs.append(spawn(
             "resume", [venv_python(RESUME), "-m", "uvicorn", "app.main:app", "--port", "8002"], RESUME,
