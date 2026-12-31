@@ -12,7 +12,7 @@ from .config import settings
 from .core.jd_resolver import JDResolutionError, ModeNotAvailableError
 from .core.roles import load_roles
 from .core.text_cleaner import _nlp
-from .routers import analyze, legacy, roles
+from .routers import analyze, extract, legacy, roles
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("resume_ai")
@@ -55,6 +55,7 @@ async def health():
 app.include_router(analyze.router)
 app.include_router(roles.router)
 app.include_router(legacy.router)
+app.include_router(extract.router)
 
 # Optional: serve the old static frontend at /ui for local demos.
 _frontend = Path(os.getenv("FRONTEND_DIR", settings.roles_path.parent.parent / "frontend"))

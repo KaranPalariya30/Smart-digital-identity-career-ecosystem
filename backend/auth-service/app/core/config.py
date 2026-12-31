@@ -28,9 +28,20 @@ SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_EMAIL = os.getenv("SMTP_EMAIL", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+
+# Off unless explicitly enabled: dev mode returns email-verification and
+# password-reset tokens in API responses.
 EMAIL_VERIFICATION_DEV_MODE = (
-    os.getenv("EMAIL_VERIFICATION_DEV_MODE", "true").lower() == "true"
+    os.getenv("EMAIL_VERIFICATION_DEV_MODE", "false").lower() == "true"
 )
+
+# Fails closed: a misspelt or unknown APP_ENV is treated like production.
+if EMAIL_VERIFICATION_DEV_MODE and APP_ENV not in ("development", "test"):
+    raise RuntimeError(
+        "EMAIL_VERIFICATION_DEV_MODE must be false unless APP_ENV is "
+        "'development' or 'test'."
+    )
 
 FRONTEND_VERIFY_BASE_URL = os.getenv(
     "FRONTEND_VERIFY_BASE_URL",

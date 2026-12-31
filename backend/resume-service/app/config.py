@@ -42,3 +42,11 @@ class Settings:
 
 
 settings = Settings()
+
+# Fails closed: outside development/test the service must require a login.
+_app_env = os.getenv("APP_ENV", "development").strip().lower()
+if _app_env not in ("development", "test") and not (settings.auth_enabled and settings.jwt_secret):
+    raise RuntimeError(
+        "AUTH_ENABLED=true and JWT_SECRET are required unless APP_ENV is "
+        "'development' or 'test'."
+    )
