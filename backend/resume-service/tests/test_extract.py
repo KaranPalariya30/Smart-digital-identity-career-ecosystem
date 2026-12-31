@@ -111,3 +111,42 @@ def test_only_students_may_extract(secured, role):
 def test_closed_when_auth_is_off():
     with TestClient(app) as c:
         assert c.post(URL, data={"resume_text": RESUME}).status_code == 503
+
+
+@pytest.mark.parametrize("bullet", ["\u2022", "\uf0b7", "\x7f", "\ufffd"])
+def test_wrapped_bullets_are_rejoined(bullet):
+    out = split_sections(f"""Projects
+Health App - Python, Flask
+Aug 2025
+{bullet} Cleaned and preprocessed patient data to prepare inputs, then integrated a
+Random Forest classifier that reached good accuracy in predicting
+risk.
+{bullet} Built the API for a multi-
+generational history
+Chat App - Python
+""")
+    assert out["projects"] == [
+        "Health App - Python, Flask",
+        "Aug 2025",
+        "Cleaned and preprocessed patient data to prepare inputs, then integrated a "
+        "Random Forest classifier that reached good accuracy in predicting risk.",
+        "Built the API for a multi-generational history",
+        "Chat App - Python",
+    ]
+
+
+def test_wrapped_word_that_looks_like_a_heading_stays_in_its_section():
+    out = split_sections("Experience\n- Mentored new joiners and shared my\nexperience.\n- Wrote tests")
+    assert out["experience"] == ["Mentored new joiners and shared my experience.", "Wrote tests"]
+
+
+def test_comma_at_a_line_break_is_kept():
+    out = split_sections(
+        "Projects\n- Implemented persistence with Spring Data JPA on PostgreSQL, modeling employees,\n"
+        "departments, and payroll records.\nPayroll App,"
+    )
+    assert out["projects"] == [
+        "Implemented persistence with Spring Data JPA on PostgreSQL, modeling employees, "
+        "departments, and payroll records.",
+        "Payroll App",
+    ]
