@@ -11,6 +11,7 @@ const RESUME = process.env.RESUME_URL || 'http://localhost:8002'
 export default defineConfig({
   plugins: [react()],
   server: {
+    host: true,
     port: 5173, // matches FRONTEND_VERIFY_BASE_URL in blockchain-service/.env
     proxy: {
       '/svc/auth': { target: AUTH, rewrite: p => p.replace(/^\/svc\/auth/, '') },
