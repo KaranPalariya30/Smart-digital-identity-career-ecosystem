@@ -102,3 +102,13 @@ Each Python service has its own virtualenv because their pinned dependencies con
 - **Skills are free text on the credential.** Entries not in the resume service's skill list are ignored.
 - **Career-path data** in the frontend (`branches.js`) is static.
 - The legacy `/ui` page of the resume service does not send a token, so it only works with `AUTH_ENABLED=false`.
+
+## Talent service
+
+| Caller | Route | Check |
+|---|---|---|
+| Student | `/api/talent/visibility` | `/api/auth/me`, role STUDENT |
+| Recruiter | `/api/talent/recruiter/*` | `/api/auth/me`, role RECRUITER, candidate consent |
+| Talent service | `/api/blockchain/internal/candidates/{id}/credentials` | 60-second grant for one candidate |
+
+`CREDENTIAL_GRANT_SECRET` must match in `blockchain-service/.env` and `talent-agent-service/.env`, be at least 32 characters and differ from other secrets. `dev.py` generates it. Without it, nothing shows as verified. Reads and shortlist changes are written to `audit_logs`.

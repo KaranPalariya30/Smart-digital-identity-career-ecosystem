@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Column, DateTime, Integer, String, create_engine, event
+from sqlalchemy import JSON, Column, DateTime, Integer, String, UniqueConstraint, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import DATABASE_URL
@@ -62,6 +62,27 @@ class AuditLog(Base):
     candidate_id = Column(Integer, index=True)
     outcome = Column(String(10), nullable=False)  # allowed | denied
     detail = Column(String(255))
+
+
+class RecruiterProfile(Base):
+    __tablename__ = "recruiter_profiles"
+
+    user_id = Column(Integer, primary_key=True, autoincrement=False)
+    organization = Column(String(200), nullable=False)
+    title = Column(String(100))
+    website = Column(String(200))
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=now, onupdate=now)
+
+
+class ShortlistEntry(Base):
+    __tablename__ = "shortlist_entries"
+    __table_args__ = (UniqueConstraint("recruiter_id", "candidate_id"),)
+
+    id = Column(Integer, primary_key=True)
+    recruiter_id = Column(Integer, nullable=False, index=True)
+    candidate_id = Column(Integer, nullable=False, index=True)
+    note = Column(String(500), nullable=False, default="")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=now)
 
 
 def init_db() -> None:

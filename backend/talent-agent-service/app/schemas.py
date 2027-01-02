@@ -61,3 +61,83 @@ class Visibility(BaseModel):
     shared_with_recruiters: list[str]
     profile: Profile | None
     consent_history: list[Consent]
+
+
+class Credential(BaseModel):
+    credential_id: str
+    certificate_name: str
+    certificate_type: str | None
+    issued_at: str
+    status: str
+    issuer: str | None
+    skills: list[str]
+
+
+class CredentialReport(BaseModel):
+    verified_skills: list[str]
+    credentials: list[Credential]
+
+
+class Organization(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    organization: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=200)]
+    title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
+    website: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200,
+                                              pattern=r"^https?://\S+$")] | None = None
+
+
+class CandidateSummary(BaseModel):
+    candidate_id: int
+    name: str
+    graduation_year: int
+    availability: str
+    self_reported_skills: list[str]
+    project_lines: int
+    experience_lines: int
+    shortlisted: bool
+
+
+class CandidateList(BaseModel):
+    total: int
+    candidates: list[CandidateSummary]
+
+
+class CandidateDetail(BaseModel):
+    candidate_id: int
+    name: str
+    graduation_year: int
+    availability: str
+    projects: list[str]
+    experience: list[str]
+    education: list[str]
+    shortlisted: bool
+    # Three levels of evidence for skills, kept apart on purpose.
+    verified_skills: list[str]        # from credentials that pass the chain check now
+    mentioned_in_work: list[str]      # self-reported and named in projects or experience
+    self_reported_only: list[str]     # claimed, with nothing else behind it
+    credential_check: Literal["ok", "unavailable"]
+    credentials: list[Credential]
+
+
+class ShortlistNote(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
+class ShortlistItem(BaseModel):
+    candidate_id: int
+    name: str
+    note: str
+    created_at: datetime
+
+
+class Activity(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    at: datetime
+    action: str
+    candidate_id: int | None
+    outcome: str
+    detail: str | None

@@ -17,7 +17,7 @@ async function req(url, { method = 'GET', json, form, token } = {}) {
   return data
 }
 
-const A = '/api/auth', C = '/api/blockchain/credentials', R = '/api/resume'
+const A = '/api/auth', C = '/api/blockchain/credentials', R = '/api/resume', T = '/api/talent'
 
 export const api = {
   health: async url => {
@@ -51,6 +51,23 @@ export const api = {
     return req(`${C}?${q}`, { method: 'POST', form, token })
   },
   revoke: (id, token) => req(`${C}/${encodeURIComponent(id)}/revoke`, { method: 'POST', token }),
+
+  // Talent service. The resume service extracts; the student reviews before saving.
+  extractResume: (file, token) => {
+    const form = new FormData(); form.append('resume_file', file)
+    return req(`${R}/extract`, { method: 'POST', form, token })
+  },
+  visibility: token => req(`${T}/visibility`, { token }),
+  saveVisibility: (json, token) => req(`${T}/visibility`, { method: 'PUT', json, token }),
+  withdrawVisibility: token => req(`${T}/visibility`, { method: 'DELETE', token }),
+  candidates: (params, token) => req(`${T}/recruiter/candidates?${new URLSearchParams(params)}`, { token }),
+  candidate: (id, token) => req(`${T}/recruiter/candidates/${id}`, { token }),
+  shortlist: token => req(`${T}/recruiter/shortlist`, { token }),
+  saveShortlist: (id, note, token) => req(`${T}/recruiter/shortlist/${id}`, { method: 'PUT', json: { note }, token }),
+  removeShortlist: (id, token) => req(`${T}/recruiter/shortlist/${id}`, { method: 'DELETE', token }),
+  organization: token => req(`${T}/recruiter/organization`, { token }),
+  saveOrganization: (json, token) => req(`${T}/recruiter/organization`, { method: 'PUT', json, token }),
+  activity: token => req(`${T}/recruiter/activity`, { token }),
 
   // Resume service (the dev proxy maps /api/resume/* to its /api/v1/*).
   roles: token => req(`${R}/roles`, { token }),
