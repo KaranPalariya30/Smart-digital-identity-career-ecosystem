@@ -51,3 +51,12 @@ cd backend/blockchain-service && python -m pytest
 cd backend/resume-service && python -m pytest
 cd blockchain && npx hardhat test
 ```
+
+## Recruiter side (talent service, :8003)
+
+`python scripts/dev.py setup` installs it and `start` runs it. Then:
+
+1. As the demo student, open **Dashboard → Recruiter visibility**, fill the profile (a resume PDF can prefill it), agree and save.
+2. As the demo recruiter, open **Candidates**, search, open a profile and shortlist.
+
+Students are hidden until they consent; withdrawing deletes their profile and shortlist entries. Skills in search results are self-reported. A profile shows which skills a credential verifies right now.

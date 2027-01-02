@@ -5,6 +5,8 @@ import { BRANCHES } from './branches'
 import { useAsync, Notice, Field } from './ui'
 import { VerifyPage, Issuer, MyCredentials } from './credentials'
 import { Resume } from './resume'
+import { Visibility } from './visibility'
+import { Candidates, Shortlist, Organization, Activity } from './recruiter'
 import { HashDemo } from './hashui'
 
 /* ---------- auth state ---------- */
@@ -222,8 +224,8 @@ function Forgot() {
 
 /* ---------- dashboard ---------- */
 function ServiceStatus() {
-  const [st, setSt] = useState({ auth: null, chain: null, resume: null })
-  const check = () => { setSt({ auth: null, chain: null, resume: null }); api.health('/svc/auth/').then(v => setSt(p => ({ ...p, auth: v }))); api.health('/svc/chain/health').then(v => setSt(p => ({ ...p, chain: v }))); api.health('/svc/resume/health').then(v => setSt(p => ({ ...p, resume: v }))) }
+  const [st, setSt] = useState({ auth: null, chain: null, resume: null, talent: null })
+  const check = () => { setSt({ auth: null, chain: null, resume: null, talent: null }); api.health('/svc/talent/health').then(v => setSt(p => ({ ...p, talent: v }))); api.health('/svc/auth/').then(v => setSt(p => ({ ...p, auth: v }))); api.health('/svc/chain/health').then(v => setSt(p => ({ ...p, chain: v }))); api.health('/svc/resume/health').then(v => setSt(p => ({ ...p, resume: v }))) }
   useEffect(() => { check() }, [])
   const dot = v => v === null ? 'wait' : v ? 'up' : 'down'
   return (
@@ -233,6 +235,7 @@ function ServiceStatus() {
         <span className="chip"><i className={`dot ${dot(st.auth)}`} />Auth service</span>
         <span className="chip"><i className={`dot ${dot(st.chain)}`} />Blockchain service</span>
         <span className="chip"><i className={`dot ${dot(st.resume)}`} />Resume service</span>
+        <span className="chip"><i className={`dot ${dot(st.talent)}`} />Talent service</span>
         <button className="mini" onClick={check}>Recheck</button>
       </div>
     </div>
@@ -247,7 +250,7 @@ function Overview() {
       <h3>Hello, {user.name}</h3>
       <p className="idsub">{user.email}</p>
       <div className="roles"><span className="chip">{user.role}</span><span className="chip">User ID {user.id}</span></div>
-      <p style={{ margin: '18px 0' }} className="lead">{user.role === 'STUDENT' ? 'Explore career paths for your branch, analyze your resume, or verify a credential.' : user.role === 'RECRUITER' ? 'Verify candidate credentials in seconds.' : 'Issue and revoke credentials from the issuer console.'}</p>
+      <p style={{ margin: '18px 0' }} className="lead">{user.role === 'STUDENT' ? 'Explore career paths for your branch, analyze your resume, or verify a credential.' : user.role === 'RECRUITER' ? 'Find students who chose to be visible, and verify their credentials.' : 'Issue and revoke credentials from the issuer console.'}</p>
       <button className="btn ghost" onClick={check} disabled={s.busy}>Check my access</button>
       <Notice>{s.error}</Notice><Notice kind="ok">{msg}</Notice>
       <ServiceStatus />
@@ -258,7 +261,7 @@ function Overview() {
 function Dashboard() {
   const { user, token } = useAuth(); const [tab, setTab] = useState('overview')
   if (!user) return null
-  const tabs = [['overview', 'Overview'], ...(user.role === 'STUDENT' ? [['paths', 'Career paths'], ['credentials', 'My credentials'], ['resume', 'Resume']] : []), ...(user.role === 'ADMIN' ? [['issuer', 'Issuer console']] : [])]
+  const tabs = [['overview', 'Overview'], ...(user.role === 'STUDENT' ? [['paths', 'Career paths'], ['credentials', 'My credentials'], ['resume', 'Resume'], ['visibility', 'Recruiter visibility']] : []), ...(user.role === 'RECRUITER' ? [['candidates', 'Candidates'], ['shortlist', 'Shortlist'], ['organization', 'Organization'], ['activity', 'Activity']] : []), ...(user.role === 'ADMIN' ? [['issuer', 'Issuer console']] : [])]
   return (
     <div className="wrap" style={{ padding: '44px 22px 80px' }}>
       <h1 className="auth-h" style={{ marginBottom: 22 }}>Your dashboard</h1>
@@ -268,6 +271,11 @@ function Dashboard() {
       {tab === 'credentials' && <MyCredentials token={token} userId={user.id} />}
       {tab === 'resume' && <Resume token={token} />}
       {tab === 'issuer' && <Issuer token={token} />}
+      {tab === 'visibility' && <Visibility token={token} />}
+      {tab === 'candidates' && <Candidates token={token} />}
+      {tab === 'shortlist' && <Shortlist token={token} />}
+      {tab === 'organization' && <Organization token={token} />}
+      {tab === 'activity' && <Activity token={token} />}
     </div>
   )
 }

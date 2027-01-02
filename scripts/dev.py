@@ -28,10 +28,11 @@ IS_WIN = sys.platform == "win32"
 AUTH = ROOT / "backend" / "auth-service"
 CHAIN_SVC = ROOT / "backend" / "blockchain-service"
 RESUME = ROOT / "backend" / "resume-service"
+TALENT = ROOT / "backend" / "talent-agent-service"
 CONTRACTS = ROOT / "blockchain"
 FRONTEND = ROOT / "frontend"
 
-PORTS = {"chain-node": 8545, "auth": 8000, "blockchain": 8001, "resume": 8002, "frontend": 5173}
+PORTS = {"chain-node": 8545, "auth": 8000, "blockchain": 8001, "resume": 8002, "talent": 8003, "frontend": 5173}
 ARTIFACT = CONTRACTS / "deployments" / "localhost-deployment.json"
 
 # Public test key that every `hardhat node` prints as account #0. It controls only fake ETH on a
@@ -193,6 +194,10 @@ def secret_from_env() -> str:
     return read_env(AUTH / ".env").get("SECRET_KEY", "")
 
 
+def grant_secret() -> str:
+    return read_env(CHAIN_SVC / ".env").get("CREDENTIAL_GRANT_SECRET", "")
+
+
 def prepare_env() -> None:
     """Create .env files and fill blanks, with ONE shared secret so every service trusts the same logins."""
     ensure_env(AUTH / ".env", AUTH / ".env.example", {"SECRET_KEY": secrets.token_urlsafe(48)})
@@ -201,6 +206,9 @@ def prepare_env() -> None:
         {"AUTH_SECRET_KEY": secret_from_env(), "SERVICE_API_TOKEN": secrets.token_urlsafe(32),
          "ISSUER_PRIVATE_KEY": HARDHAT_ACCOUNT_0_KEY},
     )
+    ensure_env(CHAIN_SVC / ".env", CHAIN_SVC / ".env.example",
+               {"CREDENTIAL_GRANT_SECRET": secrets.token_urlsafe(48)})
+    ensure_env(TALENT / ".env", TALENT / ".env.example", {"CREDENTIAL_GRANT_SECRET": grant_secret()})
 
 
 def cmd_setup(_args) -> None:
@@ -213,7 +221,7 @@ def cmd_setup(_args) -> None:
     prepare_env()
 
     # 2. one virtualenv per Python service (their pinned dependencies conflict)
-    for svc in (AUTH, CHAIN_SVC, RESUME):
+    for svc in (AUTH, CHAIN_SVC, RESUME, TALENT):
         found = venv_version(svc)
         if found and not py_ok(found):
             say(f"{svc.name}: removing a virtualenv built with unsupported Python {found[0]}.{found[1]}")
@@ -235,7 +243,7 @@ def cmd_setup(_args) -> None:
 
 # ----------------------------------------------------------------- start / stop
 def cmd_start(args) -> None:
-    if not (AUTH / ".env").exists() or not Path(venv_python(RESUME)).exists():
+    if not (AUTH / ".env").exists() or not all(Path(venv_python(s)).exists() for s in (RESUME, TALENT)):
         sys.exit("Run 'python scripts/dev.py setup' first.")
     prepare_env()   # fills any blank key left by an older setup
     npm, npx = tool("npm"), tool("npx")
@@ -262,7 +270,7 @@ def cmd_start(args) -> None:
 
         # 3. services
         secret = secret_from_env()
-        say("starting auth (:8000), blockchain (:8001), resume (:8002)")
+        say("starting auth (:8000), blockchain (:8001), resume (:8002), talent (:8003)")
         procs.append(spawn("auth", [venv_python(AUTH), "-m", "uvicorn", "app.main:app", "--port", "8000"], AUTH,
             # Local demo only: show email tokens on screen instead of sending mail.
             env={"EMAIL_VERIFICATION_DEV_MODE": os.environ.get("EMAIL_VERIFICATION_DEV_MODE", "true")}))
@@ -271,9 +279,15 @@ def cmd_start(args) -> None:
             "resume", [venv_python(RESUME), "-m", "uvicorn", "app.main:app", "--port", "8002"], RESUME,
             env={"AUTH_ENABLED": "true", "JWT_SECRET": secret},
         ))
+        procs.append(spawn(
+            "talent", [venv_python(TALENT), "-m", "uvicorn", "app.main:app", "--port", "8003"], TALENT,
+            # Always the same value as the blockchain service, even if the .env files drifted apart.
+            env={"CREDENTIAL_GRANT_SECRET": grant_secret()},
+        ))
         wait_for("http://127.0.0.1:8000/", "auth service")
         wait_for("http://127.0.0.1:8001/health", "blockchain service")
         wait_for("http://127.0.0.1:8002/health", "resume service")
+        wait_for("http://127.0.0.1:8003/health", "talent service")
 
         # 4. frontend
         say("starting the frontend (:5173)")
@@ -282,7 +296,7 @@ def cmd_start(args) -> None:
 
         print("\n" + "=" * 64)
         print(" Platform is up:  http://localhost:5173")
-        print(" API docs:        :8000/docs (auth)  :8001/docs (chain)  :8002/docs (resume)")
+        print(" API docs:        :8000/docs (auth)  :8001/docs (chain)  :8002/docs (resume)  :8003/docs (talent)")
         print(" Demo logins (local only):")
         for _, email, pw, role in DEMO_USERS:
             print(f"   {role:<10} {email}  /  {pw}")
