@@ -141,3 +141,21 @@ class Activity(BaseModel):
     candidate_id: int | None
     outcome: str
     detail: str | None
+
+
+class RequirementText(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=2000)]
+
+
+class Requirements(BaseModel):
+    """What the agent understood. The recruiter can correct it before searching."""
+    required_skills: list[str]
+    preferred_skills: list[str]
+    graduation_year: int | None
+    availability: Literal["internship", "full_time"] | None
+    requires_project: bool
+    prefer_verified: bool
+    limit: int
+    notes: list[str]     # assumptions and anything that was not applied

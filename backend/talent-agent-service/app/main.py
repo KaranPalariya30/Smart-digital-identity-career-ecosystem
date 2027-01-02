@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import CORS_ORIGINS
 from app.database import init_db
-from app.routers import recruiter, visibility
+from app.routers import agent, recruiter, visibility
 
 
 @asynccontextmanager
@@ -20,6 +20,7 @@ app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS,
                    allow_headers=["Authorization", "Content-Type"])
 app.include_router(visibility.router)
 app.include_router(recruiter.router)
+app.include_router(agent.router)
 
 
 @app.get("/health")
