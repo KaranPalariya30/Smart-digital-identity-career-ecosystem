@@ -13,6 +13,10 @@ CREDENTIAL_GRANT_SECRET = os.getenv("CREDENTIAL_GRANT_SECRET", "")
 CORS_ORIGINS = [o.strip() for o in os.getenv(
     "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 
+# Optional. Leave OLLAMA_MODEL empty to run without an LLM.
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "").strip()
+
 # Ranking weights. Override with e.g. SCORE_WEIGHTS="required=40,projects=20".
 SCORE_WEIGHTS = {"required": 35.0, "projects": 20.0, "experience": 20.0, "verified": 15.0, "preferred": 10.0}
 for _item in filter(None, os.getenv("SCORE_WEIGHTS", "").split(",")):

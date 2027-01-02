@@ -204,3 +204,17 @@ class SearchResult(BaseModel):
     eligible: int
     warnings: list[str]
     results: list[RankedCandidate]
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+    candidate_id: int | None = None     # what "this candidate" refers to
+
+
+class Answer(BaseModel):
+    intent: Literal["why", "compare", "missing", "verified", "projects", "unknown"]
+    answer: str                         # built from stored results by code
+    narrative: str | None = None        # optional LLM rewording of the answer
+    candidate_ids: list[int]
