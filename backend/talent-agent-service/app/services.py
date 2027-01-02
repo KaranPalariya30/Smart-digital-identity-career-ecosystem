@@ -19,5 +19,6 @@ def visible_profiles(db: Session) -> Query:
 
 def named_in(skill: str, lines: list[str]) -> bool:
     """Whole-word match, so 'java' is not found in 'javascript'."""
-    pattern = rf"(?<![\w+#]){re.escape(skill)}(?![\w+#])"
+    plural = "s?" if len(skill) > 3 else ""   # "REST APIs" names "rest api"
+    pattern = rf"(?<![\w+#]){re.escape(skill)}{plural}(?![\w+#])"
     return any(re.search(pattern, line, re.IGNORECASE) for line in lines)

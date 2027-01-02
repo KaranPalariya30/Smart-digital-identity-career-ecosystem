@@ -60,3 +60,7 @@ cd blockchain && npx hardhat test
 2. As the demo recruiter, open **Candidates**, search, open a profile and shortlist.
 
 Students are hidden until they consent; withdrawing deletes their profile and shortlist entries. Skills in search results are self-reported. A profile shows which skills a credential verifies right now.
+
+### Talent agent
+
+As a recruiter, open **Talent agent**, describe who you need, correct the criteria, then rank candidates and ask follow-up questions. It works without an LLM; set `OLLAMA_MODEL` in `backend/talent-agent-service/.env` for optional AI wording.

@@ -85,6 +85,17 @@ class ShortlistEntry(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=now)
 
 
+class AgentSearch(Base):
+    """A ranking a recruiter ran, kept for follow-up questions. Holds no names."""
+    __tablename__ = "agent_searches"
+
+    id = Column(Integer, primary_key=True)
+    recruiter_id = Column(Integer, nullable=False, index=True)
+    criteria = Column(JSON, nullable=False)
+    results = Column(JSON, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=now)
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
 
