@@ -5,11 +5,12 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app import audit
+from app.agent.orchestrator import load_search, run_search
 from app.agent.requirements import read_criteria, split_preferred
 from app.auth import User, require_role
 from app.clients.resume import ResumeServiceError, detect_skills
 from app.database import get_db
-from app.schemas import RequirementText, Requirements
+from app.schemas import RequirementText, Requirements, SearchCriteria, SearchResult
 
 router = APIRouter(prefix="/api/talent/agent", tags=["agent"])
 recruiter = require_role("RECRUITER")
@@ -41,3 +42,16 @@ def parse_requirements(
         preferred_skills=[s for s in preferred if s not in required],
         **criteria,
     )
+
+
+@router.post("/search", response_model=SearchResult, summary="Rank eligible candidates")
+def search(body: SearchCriteria, user: User = Depends(recruiter), db: Session = Depends(get_db)):
+    return run_search(db, user, body)
+
+
+@router.get("/searches/{search_id}", response_model=SearchResult)
+def saved_search(search_id: int, user: User = Depends(recruiter), db: Session = Depends(get_db)):
+    result = load_search(db, user, search_id)
+    if result is None:
+        raise HTTPException(404, "Search not found")
+    return result

@@ -159,3 +159,48 @@ class Requirements(BaseModel):
     prefer_verified: bool
     limit: int
     notes: list[str]     # assumptions and anything that was not applied
+
+
+class SearchCriteria(BaseModel):
+    # Unknown fields are refused, so a caller cannot supply scores or verified skills.
+    model_config = ConfigDict(extra="forbid")
+
+    required_skills: Annotated[list[Skill], Field(min_length=1, max_length=20)]
+    preferred_skills: Annotated[list[Skill], Field(max_length=20)] = []
+    graduation_year: int | None = Field(None, ge=2000, le=2100)
+    availability: Literal["internship", "full_time"] | None = None
+    requires_project: bool = False
+    limit: int = Field(10, ge=1, le=50)
+    # Returned by /requirements and accepted back; they do not change the ranking.
+    prefer_verified: bool = False
+    notes: list[str] = []
+
+
+class Signal(BaseModel):
+    signal: str
+    weight: float
+    points: float
+    matched: list[str]
+    missing: list[str]
+    note: str | None = None
+
+
+class RankedCandidate(BaseModel):
+    candidate_id: int
+    name: str
+    graduation_year: int
+    availability: str
+    score: float
+    summary: str
+    breakdown: list[Signal]
+    verified_skills: list[str]
+    credential_check: Literal["ok", "unavailable"]
+    shortlisted: bool
+
+
+class SearchResult(BaseModel):
+    search_id: int
+    criteria: SearchCriteria
+    eligible: int
+    warnings: list[str]
+    results: list[RankedCandidate]
