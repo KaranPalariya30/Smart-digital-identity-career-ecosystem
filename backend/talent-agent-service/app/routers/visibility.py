@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app import audit
 from app.auth import User, require_role
 from app.config import POLICY_VERSION, SHARED_FIELDS
-from app.database import CandidateProfile, ConsentRecord, get_db, now
+from app.database import CandidateProfile, ConsentRecord, ShortlistEntry, get_db, now
 from app.schemas import Visibility, VisibilityUpdate
 
 router = APIRouter(prefix="/api/talent/visibility", tags=["visibility"])
@@ -66,6 +66,8 @@ def delete_visibility(user: User = Depends(student), db: Session = Depends(get_d
         consent.withdrawn_at = now()
     if profile is not None:
         db.delete(profile)
+    # Recruiters' saved entries and notes about this student go too.
+    db.query(ShortlistEntry).filter(ShortlistEntry.candidate_id == user.id).delete()
     if active or profile is not None:
         audit.record(db, "consent.withdrawn", actor=user, candidate_id=user.id)
     db.commit()
