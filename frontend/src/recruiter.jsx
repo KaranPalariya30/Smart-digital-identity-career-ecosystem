@@ -8,7 +8,7 @@ const Chips = ({ items, kind = '' }) => items.length
   ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '10px 0' }}>{items.map(x => <span className={`chip ${kind}`} key={x}>{x}</span>)}</div>
   : <p className="idsub">None</p>
 
-function Profile({ id, token, back }) {
+export function Profile({ id, token, back }) {
   const [c, setC] = useState(null)
   const [note, setNote] = useState('')
   const [msg, setMsg] = useState('')

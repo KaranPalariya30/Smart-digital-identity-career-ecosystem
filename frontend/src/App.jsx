@@ -6,6 +6,7 @@ import { useAsync, Notice, Field } from './ui'
 import { VerifyPage, Issuer, MyCredentials } from './credentials'
 import { Resume } from './resume'
 import { Visibility } from './visibility'
+import { Agent } from './agent'
 import { Candidates, Shortlist, Organization, Activity } from './recruiter'
 import { HashDemo } from './hashui'
 
@@ -261,7 +262,7 @@ function Overview() {
 function Dashboard() {
   const { user, token } = useAuth(); const [tab, setTab] = useState('overview')
   if (!user) return null
-  const tabs = [['overview', 'Overview'], ...(user.role === 'STUDENT' ? [['paths', 'Career paths'], ['credentials', 'My credentials'], ['resume', 'Resume'], ['visibility', 'Recruiter visibility']] : []), ...(user.role === 'RECRUITER' ? [['candidates', 'Candidates'], ['shortlist', 'Shortlist'], ['organization', 'Organization'], ['activity', 'Activity']] : []), ...(user.role === 'ADMIN' ? [['issuer', 'Issuer console']] : [])]
+  const tabs = [['overview', 'Overview'], ...(user.role === 'STUDENT' ? [['paths', 'Career paths'], ['credentials', 'My credentials'], ['resume', 'Resume'], ['visibility', 'Recruiter visibility']] : []), ...(user.role === 'RECRUITER' ? [['agent', 'Talent agent'], ['candidates', 'Candidates'], ['shortlist', 'Shortlist'], ['organization', 'Organization'], ['activity', 'Activity']] : []), ...(user.role === 'ADMIN' ? [['issuer', 'Issuer console']] : [])]
   return (
     <div className="wrap" style={{ padding: '44px 22px 80px' }}>
       <h1 className="auth-h" style={{ marginBottom: 22 }}>Your dashboard</h1>
@@ -272,6 +273,7 @@ function Dashboard() {
       {tab === 'resume' && <Resume token={token} />}
       {tab === 'issuer' && <Issuer token={token} />}
       {tab === 'visibility' && <Visibility token={token} />}
+      {tab === 'agent' && <Agent token={token} />}
       {tab === 'candidates' && <Candidates token={token} />}
       {tab === 'shortlist' && <Shortlist token={token} />}
       {tab === 'organization' && <Organization token={token} />}
